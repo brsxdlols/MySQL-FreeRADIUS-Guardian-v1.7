@@ -69,6 +69,25 @@ class CgnatTransactionTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):c.review(base)
             link.unlink();site.chmod(0o666)
             with self.assertRaises(RuntimeError):c.review(base)
+    def test_no_call_in_legacy_owned_site_is_noop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base,site,_=self.fixture(Path(folder))
+            site.write_bytes(b'accounting {\n sql\n # run_cgnat\n}\n')
+            site.chmod(0o666)
+            plan=c.review(base)
+            self.assertFalse(plan['changed']);self.assertEqual(plan['calls'],0)
+    def test_active_call_in_writable_directory_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base,site,_=self.fixture(Path(folder))
+            site.parent.chmod(0o777)
+            with self.assertRaisesRegex(RuntimeError,'Unsafe run_cgnat directory'):
+                c.review(base)
+    def test_oversized_site_without_call_is_not_silently_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base,site,_=self.fixture(Path(folder))
+            site.write_bytes(b'#' * 1048577)
+            with self.assertRaisesRegex(RuntimeError,'size limit'):
+                c.review(base)
     def test_already_disabled_does_not_lock_or_restart(self):
         with patch.object(c,'action_handle') as lease,patch.object(c,'RadiusActivator') as radius,contextlib.redirect_stdout(io.StringIO()):
             self.assertFalse(c.apply({'changed':False,'files':{},'calls':0}))
