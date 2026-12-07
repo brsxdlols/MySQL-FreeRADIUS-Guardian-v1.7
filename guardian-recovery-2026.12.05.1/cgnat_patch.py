@@ -71,10 +71,19 @@ def review(base=None):
             if target in seen or not path.is_file():continue
             if base not in target.parents:raise RuntimeError('Site symlink outside reviewed base')
             info=target.stat()
-            if info.st_uid!=0 or info.st_mode&0o022 or info.st_size>1048576:
-                raise RuntimeError('Unsafe site ownership, mode or size')
+            if info.st_size>1048576:
+                raise RuntimeError('Site exceeds review size limit: '+str(target))
             seen.add(target);before=target.read_bytes();after,n=transform(before)
             if before!=after:
+                if info.st_uid!=0 or info.st_mode&0o022:
+                    raise RuntimeError('Unsafe run_cgnat site ownership or mode: '+str(target))
+                for parent in (target.parent, directory):
+                    while True:
+                        metadata=parent.stat()
+                        if metadata.st_uid!=0 or metadata.st_mode&0o022:
+                            raise RuntimeError('Unsafe run_cgnat directory ownership or mode: '+str(parent))
+                        if parent==base:break
+                        parent=parent.parent
                 files[str(target)]={'before':before,'after':after,'mode':info.st_mode&0o777,'uid':info.st_uid,'gid':info.st_gid}
                 count+=n
     return {'base':str(base),'files':files,'calls':count,'changed':bool(files)}
