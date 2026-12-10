@@ -1,0 +1,20 @@
+name: Guardian Distribution Bootstrap
+on:
+  push:
+    branches: ['dev/guardian-distribution-20261210', 'distribution']
+  pull_request:
+    paths: ['install.sh', 'guardian_bootstrap.py', 'test_guardian_bootstrap.py', 'channels/**', '.github/workflows/guardian-distribution.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash -n install.sh
+      - run: docker pull python:3.7.17-slim
+      - run: docker run --rm --network none --mount type=bind,source="$GITHUB_WORKSPACE",target=/source,readonly python:3.7.17-slim sh -c 'cp /source/guardian_bootstrap.py /source/test_guardian_bootstrap.py /tmp/ && cd /tmp && python -m unittest -v test_guardian_bootstrap'
