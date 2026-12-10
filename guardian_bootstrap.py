@@ -42,7 +42,7 @@ def validate_manifest(data,channel):
 def download(url,target,limit):
     def limits():
         resource.setrlimit(resource.RLIMIT_FSIZE,(limit,limit));os.umask(0o077)
-    result=subprocess.run(['curl','-fsSL','--proto','=https','--tlsv1.2','--connect-timeout','10','--max-time','90','--retry','3',url,'-o',str(target)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,close_fds=True,preexec_fn=limits,timeout=300)
+    result=subprocess.run(['curl','-fsSL','--header','Cache-Control: no-cache','--proto','=https','--tlsv1.2','--connect-timeout','10','--max-time','90','--retry','3',url,'-o',str(target)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,close_fds=True,preexec_fn=limits,timeout=300)
     if result.returncode:raise DistributionError('Falha no download; nenhum instalador foi executado')
     if target.is_symlink() or not target.is_file() or target.stat().st_size>limit:raise DistributionError('Download invalido')
     target.chmod(0o600)
