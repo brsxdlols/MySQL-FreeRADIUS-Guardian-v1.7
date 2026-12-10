@@ -22,7 +22,7 @@ class NativeTransactionTests(unittest.TestCase):
   plan=e.review_native();self.assertTrue(plan['changed']);e.apply_native(plan,self.backup());self.assertFalse(e.review_native()['changed'])
  def test_reviewed_november_helper_is_upgraded_with_backup_and_no_restart(self):
   aa,bb=e.native_contents(self.a,self.b);self.init.write_bytes(aa);self.cron.write_bytes(bb)
-  helper=self.lib/'mariadb_coordination.py';legacy=(Path(__file__).parent/'legacy_coordination_fixture.py').read_bytes()
+  helper=self.lib/'mariadb_coordination.py';legacy=(Path(__file__).parent/'legacy_coordination_fixture.py').read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
   self.assertEqual(e.digest(legacy),'29fa17dc2aaaf481e1a8eeac080d4dfbefd9b300431a08cda58d05b0e555e47c');helper.write_bytes(legacy);helper.chmod(0o600)
   plan=e.review_native();self.assertTrue(plan['changed']);self.assertEqual(list(plan['files']),[str(helper)])
   backup=self.backup()
