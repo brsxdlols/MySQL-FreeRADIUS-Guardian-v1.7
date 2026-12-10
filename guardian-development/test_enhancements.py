@@ -45,6 +45,32 @@ class NativeTransactionTests(unittest.TestCase):
   self.cron.write_bytes(bb.replace(b'*/15 *\t* * *\troot\t',b'*/15 *  * * *   root    '))
   (self.lib/'mariadb_coordination.py').write_bytes((e.HERE/'mariadb_coordination.py').read_bytes())
   self.assertFalse(e.review_native()['changed'])
+ def test_coordinated_init_with_native_cron_is_repaired_without_restarting(self):
+  aa,bb=e.native_contents(self.a,self.b);self.init.write_bytes(aa)
+  helper=self.lib/'mariadb_coordination.py';helper.write_bytes((e.HERE/'mariadb_coordination.py').read_bytes());helper.chmod(0o600)
+  plan=e.review_native();self.assertEqual(set(plan['files']),{str(self.cron)})
+  with patch.object(e.subprocess,'run') as run:e.apply_native(plan,self.backup());run.assert_not_called()
+  self.assertEqual(self.init.read_bytes(),aa);self.assertEqual(self.cron.read_bytes(),bb);self.assertFalse(e.review_native()['changed'])
+ def test_partial_route_still_refuses_unknown_helper(self):
+  aa,bb=e.native_contents(self.a,self.b);self.init.write_bytes(aa)
+  helper=self.lib/'mariadb_coordination.py';helper.write_bytes(b'unknown');helper.chmod(0o600)
+  with self.assertRaisesRegex(RuntimeError,'helper differs'):e.review_native()
+  self.assertEqual(self.cron.read_bytes(),self.b)
+ def test_partial_route_revalidates_init_before_writing(self):
+  aa,bb=e.native_contents(self.a,self.b);self.init.write_bytes(aa)
+  helper=self.lib/'mariadb_coordination.py';helper.write_bytes((e.HERE/'mariadb_coordination.py').read_bytes());helper.chmod(0o600)
+  plan=e.review_native();self.init.write_bytes(aa+b'# administrator change')
+  with self.assertRaises(RuntimeError):e.apply_native(plan,self.backup())
+  self.assertEqual(self.cron.read_bytes(),self.b)
+ def test_native_rollback_does_not_overwrite_external_change(self):
+  plan=e.review_native();real=e.replace;helper=self.lib/'mariadb_coordination.py'
+  def write(path,data,mode):
+   if path==str(self.init):
+    helper.write_bytes(b'administrator change');raise OSError('synthetic failure')
+   return real(path,data,mode)
+  with patch.object(e,'replace',side_effect=write):
+   with self.assertRaisesRegex(RuntimeError,'rollback requires review'):e.apply_native(plan,self.backup())
+  self.assertEqual(helper.read_bytes(),b'administrator change');self.assertEqual(self.cron.read_bytes(),self.b)
  def test_unreviewed_init_refused(self):
   self.init.write_bytes(self.a+b'# modified');self.assertRaises(RuntimeError,e.review_native)
  def test_unreviewed_cron_refused(self):

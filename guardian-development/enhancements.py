@@ -50,11 +50,19 @@ def review_native():
     a=reviewed_file(INIT);b=reviewed_file(CRON);helper=LIB/'mariadb_coordination.py';payload=(HERE/'mariadb_coordination.py').read_bytes()
     compile(payload,str(helper),'exec')
     route=native_cron_route(b)
-    if digest(a)==INIT_NEW and route=='coordinated':
+    if digest(a)==INIT_NEW:
         current=reviewed_file(helper)
-        if current==payload:return {'changed':False,'files':{}}
-        if digest(current) not in {'f48aa8bc79133f9e29a46ab0e398a14296a2fae94f11c909ccf0cd4d736e8321','29fa17dc2aaaf481e1a8eeac080d4dfbefd9b300431a08cda58d05b0e555e47c'}:raise RuntimeError('Coordination helper differs; review required; sha256='+digest(current))
-        return {'changed':True,'files':{str(helper):(payload,0o600)},'base':{str(helper):digest(current)}}
+        if current!=payload and digest(current) not in {'f48aa8bc79133f9e29a46ab0e398a14296a2fae94f11c909ccf0cd4d736e8321','29fa17dc2aaaf481e1a8eeac080d4dfbefd9b300431a08cda58d05b0e555e47c'}:raise RuntimeError('Coordination helper differs; review required; sha256='+digest(current))
+        files={};base={str(INIT):digest(a),str(CRON):digest(b)}
+        if current!=payload:
+            files[str(helper)]=(payload,0o600);base[str(helper)]=digest(current)
+        if route=='native':
+            reviewed_file(NATIVE)
+            original=b'/opt/mk-auth/scripts/mysql.php'
+            wrapper=b'/usr/bin/python3 /usr/local/lib/mkauth-guardian-recovery/mariadb_coordination.py native'
+            if b.count(original)!=1:raise RuntimeError('Ambiguous partial native routing')
+            files[str(CRON)]=(b.replace(original,wrapper),CRON.stat().st_mode&0o777);base[str(CRON)]=digest(b)
+        return {'changed':bool(files),'files':files,'base':base}
     if digest(a)!=INIT_OLD or route!='native':raise RuntimeError('Native init/cron variant not reviewed; no automatic patch')
     reviewed_file(NATIVE)
     if helper.exists() or helper.is_symlink():raise RuntimeError('Unexpected pre-existing coordination helper')
@@ -103,36 +111,48 @@ def native_running():
         except OSError:pass
     return False
 def replace(path,data,mode):
-    target=Path(path);temp=target.with_name(target.name+'.guardian-coordination-tmp')
-    with temp.open('wb') as f:f.write(data);f.flush();os.fsync(f.fileno())
-    temp.chmod(mode);os.replace(str(temp),str(target))
+    from guardian_safety import atomic_bytes
+    atomic_bytes(path,data,mode)
+
 def apply_native(plan,backup):
     if not plan['changed']:return
+    for path,expected in plan['base'].items():
+        if digest(reviewed_file(Path(path)))!=expected:raise RuntimeError('Native source changed since review')
+    from guardian_safety import atomic_bytes
     records=[]
     for path,(data,mode) in plan['files'].items():
         p=Path(path)
         if p.is_symlink():raise RuntimeError('Symlink at apply')
+        if path not in plan['base'] and p.exists():raise RuntimeError('Unexpected new coordination destination')
         if path in plan['base'] and digest(p.read_bytes())!=plan['base'][path]:raise RuntimeError('Native source changed since review')
         records.append({'path':path,'exists':p.exists(),'mode':p.stat().st_mode&0o777 if p.exists() else mode,'uid':p.stat().st_uid if p.exists() else 0,'gid':p.stat().st_gid if p.exists() else 0,'installed_sha256':digest(data),'original_sha256':digest(p.read_bytes()) if p.exists() else None})
-        if p.exists():shutil.copy2(str(p),str(backup/str(len(records))))
-    (backup/'manifest.json').write_text(json.dumps(records,indent=2),encoding='utf-8');(backup/'manifest.json').chmod(0o600)
+        if p.exists():atomic_bytes(backup/str(len(records)),p.read_bytes())
+    atomic_bytes(backup/'manifest.json',json.dumps(records,indent=2).encode())
     changed=[]
     try:
         # Helper first: a new cron/init route must never reference a missing helper.
         order=sorted(plan['files'],key=lambda p:0 if p.endswith('mariadb_coordination.py') else 1)
         for path in order:
+            for source,expected in plan['base'].items():
+                if source not in changed and digest(reviewed_file(Path(source)))!=expected:raise RuntimeError('Native source changed during application')
+            if path not in plan['base'] and Path(path).exists():raise RuntimeError('Unexpected coordination destination during application')
             data,mode=plan['files'][path];replace(path,data,mode);changed.append(path)
     except Exception:
+        conflicts=[]
         for index,r in enumerate(records,1):
             if r['path'] not in changed:continue
+            current=Path(r['path'])
+            if current.is_symlink() or not current.is_file() or digest(current.read_bytes())!=r['installed_sha256']:
+                conflicts.append(r['path']);continue
             if r['exists']:
                 replace(r['path'],(backup/str(index)).read_bytes(),r['mode']);os.chown(r['path'],r['uid'],r['gid'])
             else:Path(r['path']).unlink()
+        if conflicts:raise RuntimeError('Coordination rollback requires review; modified destinations preserved')
         raise
     print('Coordenação do MariaDB: ajuste concluído.',flush=True)
     print('Cópia de segurança da configuração anterior: '+str(backup),flush=True)
     print('Nenhum serviço foi reiniciado nesta etapa.',flush=True)
-def apply(plan):
+def apply(plan,backup_observer=None):
     restart=False
     if plan['native'] and plan['native']['changed']:
         with open(GLOBAL_LOCK,'a') as lock, action_handle() as action:
@@ -142,15 +162,17 @@ def apply(plan):
             if state.get('recovery',{}).get('phase') not in (None,'done') or native_running():raise RuntimeError('Recovery/native check active; retry without removing locks')
             fresh=review_native()
             root=Path(tempfile.mkdtemp(prefix='mkauth-native-coordination-',dir='/root'));root.chmod(0o700)
+            if backup_observer:backup_observer(str(root))
             apply_native(fresh,root)
     if plan['module'] and plan['module']['changed']:
         fresh=review_module()
         if fresh['changed']:
             root=Path(tempfile.mkdtemp(prefix='mkauth-sqlippool-upgrade-',dir='/root'));root.chmod(0o700)
+            if backup_observer:backup_observer(str(root))
             candidate=root/'candidate.so';candidate.write_bytes(fresh['binary']);candidate.chmod(0o600)
             shutil.copy2(str(HERE/'sqlippool_upgrade.py'),str(root/'apply.py'))
             # This subprocess owns the global lock through the entire module operation.
-            result=subprocess.run([os.sys.executable,str(root/'apply.py'),str(root)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True,timeout=360)
+            result=subprocess.run([os.sys.executable,str(root/'apply.py'),str(root)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True,timeout=360,close_fds=True)
             for row in result.stdout.splitlines():
                 try:record=json.loads(row)
                 except ValueError:continue

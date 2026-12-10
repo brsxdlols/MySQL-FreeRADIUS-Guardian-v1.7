@@ -200,7 +200,7 @@ def transaction(plan,backup,validator,activate,rollback):
         raise
     atomic_bytes(backup/'result.json',json.dumps({'status':'applied','calls':plan['calls'],'database_restarted':False,'radius_restarted':True}).encode())
 
-def apply(plan):
+def apply(plan,backup_observer=None):
     if not plan['changed']:
         print('run_cgnat: nenhuma chamada ativa encontrada nos sites; nenhum serviço reiniciado.',flush=True);return False
     from install import ensure_no_active_recovery
@@ -211,6 +211,7 @@ def apply(plan):
         fresh=review(plan['base'])
         if fresh!=plan:raise RuntimeError('run_cgnat sites changed since review')
         parent=Path(tempfile.mkdtemp(prefix='mkauth-run-cgnat-',dir='/root'));parent.chmod(0o700)
+        if backup_observer:backup_observer(str(parent/'backup'))
         activator=RadiusActivator()
         transaction(fresh,parent/'backup',validate,activator.activate,activator.rollback)
         print('run_cgnat: chamadas desativadas e configuração validada. Somente FreeRADIUS reiniciado.',flush=True)

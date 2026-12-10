@@ -130,7 +130,7 @@ def main():
         else:
             cron_changes,cron_count=cron_updates([Path('/etc/crontab')]+list(Path('/etc/cron.d').glob('*')),Path('/var/spool/cron/crontabs/root'))
         plan={}
-        for name in ['guardian_safety.py','cgnat_patch.py','native_rollback.py','legacy_quiesce.py','logrotate_diagnostics.py','maintenance_guard.py','recovery_policy.py','recovery_core.py','radius_signals.py','incident_capture.py','notification_messages.py','exact_signal.py','ddl_guard.py','guardian_controller.py','install.py','backup_timeout_install.py','installer_settings.py','legacy_migration.py','supported-source-hashes.json']:
+        for name in ['guardian_safety.py','install_journal.py','lock_diagnostics.py','cgnat_patch.py','native_rollback.py','legacy_quiesce.py','logrotate_diagnostics.py','maintenance_guard.py','recovery_policy.py','recovery_core.py','radius_signals.py','incident_capture.py','notification_messages.py','exact_signal.py','ddl_guard.py','guardian_controller.py','install.py','backup_timeout_install.py','installer_settings.py','legacy_migration.py','supported-source-hashes.json']:
             file=HERE/name;plan[DEST+'/'+file.name]=(file.read_bytes(),0o600)
         template=Path('/var/lib/mkauth-guardian-recovery/native-template.json')
         backup=backup_plan(template,'')

@@ -41,3 +41,9 @@ lock_diagnostics.py e read-only, sem adquirir/remover locks ou sinalizar process
 - Trabalho CGNAT posterior conciliado com a compatibilidade freerad da base: site sem chamada ativa nao exige permissao para mutacao; arquivo grande continua recusado. Se alterar, proprietario/modo/diretorios sao verificados. Recurso continua opt-in.
 - Diagnostico de locks implementado e testes reais de subprocesso/FD. Inventario estatico de 40 chamadas relevantes do baseline capturado; nem toda chamada sem close_fds explicito e defeito (Python tem defaults), entao revisao contextual continua necessaria.
 - Ainda pendentes: transacao global retomavel, encerramento administrativo de incidente, auditoria completa das demais branches/paths de inicializacao, Memory Optimizer, Hardware Optimizer, Performance Monitor, CLI integrada, rollback conforme hardware e homologacao prolongada. Nao ha modo AUTO novo nem instalador estavel novo.
+
+## Segundo marco: instalacao por etapas
+
+Diario persistente e serializacao do frontend implementados. Retomada explicita somente apos falha conhecida, com mesmo pacote/provedor/opcoes e revalidacao idempotente. Interrupcao de resultado incerto nao e repetida cegamente. Consulta offline e ausencia de sucesso/Telegram em instalacao parcial testadas. Ainda nao representa rollback global automatico; veja INSTALLATION-PHASES.md.
+
+A candidata de instalacao 2026.12.10.1 e empacotada separadamente. Inclui reparo estrito de init coordenado/cron nativo, revalidacao de dependencias antes de gravacao, backups atomicos e rollback que preserva destinos modificados por outro administrador. Continua sem novos otimizadores AUTO; nao ha homologacao universal nem instalacao aplicada em producao.

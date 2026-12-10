@@ -3,6 +3,8 @@ import io
 import json
 import subprocess
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 import install_frontend as frontend
 
@@ -13,7 +15,7 @@ class AutomaticInstallTests(unittest.TestCase):
         if changed:records.append({'status':'installed','backup':'/synthetic/rollback'})
         completed=subprocess.CompletedProcess([],code,'\n'.join(json.dumps(r) for r in records),'')
         output=io.StringIO()
-        with patch.object(frontend.sys.stdin,'isatty',return_value=False),patch('builtins.input',side_effect=AssertionError('Tests must never read terminal')),patch.object(frontend,'mysql_read',return_value='DB PROVIDER\n'),patch.object(frontend,'prepared_config',return_value=contextlib.nullcontext((None,'LOCAL VM'))),patch.object(frontend.subprocess,'run',return_value=completed) as runner,patch.object(frontend,'check_health',return_value={'database':True,'radius':True}),patch.object(frontend,'deliver',return_value=delivery) as notifier,contextlib.redirect_stdout(output):
+        with tempfile.TemporaryDirectory() as journal_folder,patch.object(frontend,'JOURNAL_ROOT',Path(journal_folder)),patch.object(frontend.sys.stdin,'isatty',return_value=False),patch('builtins.input',side_effect=AssertionError('Tests must never read terminal')),patch.object(frontend,'mysql_read',return_value='DB PROVIDER\n'),patch.object(frontend,'prepared_config',return_value=contextlib.nullcontext((None,'LOCAL VM'))),patch.object(frontend.subprocess,'run',return_value=completed) as runner,patch.object(frontend,'check_health',return_value={'database':True,'radius':True,'cron':True}),patch.object(frontend,'deliver',return_value=delivery) as notifier,contextlib.redirect_stdout(output):
             result=frontend.main(list(args))
         return result,output.getvalue(),runner,notifier
     def test_no_argument_installs_using_database_identity_preserving_local_label(self):
