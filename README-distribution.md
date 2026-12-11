@@ -7,7 +7,7 @@ O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalado
 Canais:
 
 - approved (padrao): somente versao homologada/promovida explicitamente. Atualmente indisponivel; recusa executar em vez de apresentar uma candidata como estavel.
-- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.10.1, com 330 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
+- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.11.1, com 348 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
 
 O usuario nao precisa mudar a URL quando o manifesto do canal for promovido. O bootstrap e o manifesto sao controlados pelo repositorio; SHA256 verifica integridade/consistencia do payload e nao substitui a confianca no repositorio.
 
