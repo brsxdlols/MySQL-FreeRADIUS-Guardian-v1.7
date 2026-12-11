@@ -3,7 +3,7 @@ import hashlib,json,os,re,resource,shutil,subprocess,sys,tempfile
 from pathlib import Path
 
 REPOSITORY='https://raw.githubusercontent.com/brsxdlols/MySQL-FreeRADIUS-Guardian-v1.7/'
-DISTRIBUTION=REPOSITORY+'distribution/'
+DISTRIBUTION=REPOSITORY+'main/'
 DOWNLOAD_ROOT=Path('/root')
 MAX_INSTALLER=32*1024**2
 

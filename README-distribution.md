@@ -1,6 +1,6 @@
 # Endereco fixo do Guardian
 
-URL fixa: https://raw.githubusercontent.com/brsxdlols/MySQL-FreeRADIUS-Guardian-v1.7/distribution/install.sh
+URL fixa: https://raw.githubusercontent.com/brsxdlols/MySQL-FreeRADIUS-Guardian-v1.7/main/install.sh
 
 O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalador por commit Git imutavel. Verifica SHA256 e sintaxe antes de executar. Preserva o terminal para perguntas do instalador e encaminha opcoes sem eval ou shell concatenado. Falhas de download, manifesto, hash ou sintaxe impedem execucao. Codigo de saida do instalador e preservado.
 
@@ -16,3 +16,5 @@ Nao atualizar manifestos por ordem de commits, data ou descoberta automatica de 
 Sem --dry-run, as opcoes sao encaminhadas a instalacao normal do pacote. --dry-run so simula; nao e seguido de instalacao automatica pelo bootstrap. CGNAT preservado por padrao; otimizadores AUTO ainda nao incluidos.
 
 Downloads sao privados em /root/guardian-download.*/. A copia verificada fica preservada para auditoria/reexecucao offline. Somente o pequeno script Python temporario criado por esta execucao e removido ao sair; backups e arquivos preexistentes nao sao apagados.
+
+A entrada canonica e main/install.sh e os manifestos ativos ficam em main/channels/. O endereco antigo distribution/install.sh e mantido como compatibilidade, consultando os mesmos manifestos da main. Arquivos historicos versionados e commits anteriores permanecem preservados. Uma URL fixada em commit antigo nunca recebe codigo novo: troque uma vez para a entrada canonica e mantenha esse comando.
