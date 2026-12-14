@@ -7,7 +7,7 @@ O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalado
 Canais:
 
 - approved (padrao): somente versao homologada/promovida explicitamente. Atualmente indisponivel; recusa executar em vez de apresentar uma candidata como estavel.
-- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.11.1, com 348 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
+- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.14.1, com 354 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
 
 O usuario nao precisa mudar a URL quando o manifesto do canal for promovido. O bootstrap e o manifesto sao controlados pelo repositorio; SHA256 verifica integridade/consistencia do payload e nao substitui a confianca no repositorio.
 
@@ -18,3 +18,5 @@ Sem --dry-run, as opcoes sao encaminhadas a instalacao normal do pacote. --dry-r
 Downloads sao privados em /root/guardian-download.*/. A copia verificada fica preservada para auditoria/reexecucao offline. Somente o pequeno script Python temporario criado por esta execucao e removido ao sair; backups e arquivos preexistentes nao sao apagados.
 
 A entrada canonica e main/install.sh e os manifestos ativos ficam em main/channels/. O endereco antigo distribution/install.sh e mantido como compatibilidade, consultando os mesmos manifestos da main. Arquivos historicos versionados e commits anteriores permanecem preservados. Uma URL fixada em commit antigo nunca recebe codigo novo: troque uma vez para a entrada canonica e mantenha esse comando.
+
+Backup personalizado: --preserve-custom-backup preserva a rotina existente e nao aplica limite de dez minutos; nao combinar com --limit-native-backup-10m. Tentativa anterior recusada somente no nucleo pode exigir --supersede-failed-core, com nova simulacao integral e historico preservado. Resultados incertos continuam exigindo revisao.
