@@ -7,7 +7,7 @@ O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalado
 Canais:
 
 - approved (padrao): somente versao homologada/promovida explicitamente. Atualmente indisponivel; recusa executar em vez de apresentar uma candidata como estavel.
-- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.14.2, com 363 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
+- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.14.3, com 365 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
 
 O usuario nao precisa mudar a URL quando o manifesto do canal for promovido. O bootstrap e o manifesto sao controlados pelo repositorio; SHA256 verifica integridade/consistencia do payload e nao substitui a confianca no repositorio.
 
@@ -20,3 +20,5 @@ Downloads sao privados em /root/guardian-download.*/. A copia verificada fica pr
 A entrada canonica e main/install.sh e os manifestos ativos ficam em main/channels/. O endereco antigo distribution/install.sh e mantido como compatibilidade, consultando os mesmos manifestos da main. Arquivos historicos versionados e commits anteriores permanecem preservados. Uma URL fixada em commit antigo nunca recebe codigo novo: troque uma vez para a entrada canonica e mantenha esse comando.
 
 Mesmo comando: --limit-native-backup-10m limita a rota nativa reconhecida e preserva automaticamente um backup personalizado simples, informando que o limite nao foi aplicado. Rotas ambiguas continuam recusadas. Falha anterior conhecida somente no core passa por nova simulacao integral antes da retomada automatica; historico preservado. Resultados incertos continuam exigindo revisao.
+
+Retomada com --quiesce-reviewed-legacy: a revalidacao pode pausar temporariamente apenas cron legado revisado, aguardar termino natural e restaurar o cron antes de sair. O pacote so e aplicado depois da revalidacao aprovada. --dry-run comum permanece sem pausa. Falhas mostram o motivo concreto; diario anterior e locks sao preservados.
