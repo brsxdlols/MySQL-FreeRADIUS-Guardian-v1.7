@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "candidate",
   "status": "candidate",
-  "version": "2026.12.14.1",
-  "commit": "c11a9cba49b85033704db194fabddbc74ec9dff4",
-  "file": "instalador-guardian-recovery-2026.12.14.1.sh",
-  "sha256": "798f8cf45af771632bb00c11ccec9b45f0fbd59d0e935f859f6f6927a32f5c6f"
+  "version": "2026.12.14.2",
+  "commit": "738eac83c71bfe61c879df897faa7e827149eb02",
+  "file": "instalador-guardian-recovery-2026.12.14.2.sh",
+  "sha256": "92ee182e0f915c1691fb149f4dd140666933ff65f73b35460f379b682c3ad9dd"
 }
