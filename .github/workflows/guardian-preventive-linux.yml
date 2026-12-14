@@ -1,0 +1,21 @@
+name: Guardian Preventive Development Linux
+on:
+  push:
+    branches: ['dev/guardian-preventive-20261210']
+    paths: ['guardian-development/**', '.github/workflows/guardian-preventive-linux.yml']
+  pull_request:
+    paths: ['guardian-development/**', '.github/workflows/guardian-preventive-linux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker pull python:3.7.17-slim
+      - name: Read-only and disposable process regression tests
+        run: docker run --rm --network none --mount type=bind,source="$GITHUB_WORKSPACE/guardian-development",target=/source,readonly python:3.7.17-slim sh -c 'cp -a /source /tmp/guardian-tests && cd /tmp/guardian-tests && python -m unittest discover -q'
