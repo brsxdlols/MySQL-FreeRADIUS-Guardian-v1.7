@@ -7,7 +7,7 @@ O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalado
 Canais:
 
 - approved (padrao): somente versao homologada/promovida explicitamente. Atualmente indisponivel; recusa executar em vez de apresentar uma candidata como estavel.
-- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.20.1, com 372 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
+- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.20.2, com 387 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
 
 O usuario nao precisa mudar a URL quando o manifesto do canal for promovido. O bootstrap e o manifesto sao controlados pelo repositorio; SHA256 verifica integridade/consistencia do payload e nao substitui a confianca no repositorio.
 
@@ -23,4 +23,6 @@ Mesmo comando: --limit-native-backup-10m limita a rota nativa reconhecida e pres
 
 Retomada com --quiesce-reviewed-legacy: a revalidacao pode pausar temporariamente apenas cron legado revisado, aguardar termino natural e restaurar o cron antes de sair. O pacote so e aplicado depois da revalidacao aprovada. --dry-run comum permanece sem pausa. Falhas mostram o motivo concreto; diario anterior e locks sao preservados.
 
-FreeRADIUS preso apos TERM: a candidata 2026.12.20.1 permite uma tentativa de SIGKILL exato somente quando ha autorizacao local explicita (enabled=true, automatic_radius_sigkill=true e allow_sigkill_exact_radius=true). Continua desabilitado por padrao e nao e habilitado por flags legadas isoladas. Atualizacoes preservam autorizacao ja registrada localmente. MySQL ativo permanece sem sinais/parada automatica.
+FreeRADIUS preso apos TERM: a candidata 2026.12.20.2 habilita a recuperacao controlada no comando habitual, sem flag adicional. Se o processo nao sair apos 90 segundos, permite uma tentativa de SIGKILL exato; MySQL ativo continua sem sinais/parada. A excecao administrativa opcional --radius-term-only desabilita o sinal forcado quando explicitamente solicitada.
+
+Protecao contra repeticao: se a fila persistir apos recuperar o RADIUS, outra recuperacao pela mesma fila fica bloqueada ate quatro amostras saudaveis. Banco sem resposta, bloqueio SQL ou manutencao adiam sinais e partida; a verificacao automatica continua. ALTER redundante revisado e tratado antes de decidir recuperar o RADIUS. Nenhum reinicio de banco ativo e autorizado por essa politica.
