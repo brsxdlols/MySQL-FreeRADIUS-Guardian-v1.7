@@ -1,0 +1,269 @@
+{
+  "scope": "static source inventory; implicit default close_fds is not itself a defect; no production observation",
+  "calls": [
+    {
+      "file": "cgnat_patch.py",
+      "line": 119,
+      "call": "subprocess.run",
+      "close_fds": "True"
+    },
+    {
+      "file": "cgnat_patch.py",
+      "line": 208,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "cgnat_patch.py",
+      "line": 208,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "enhancements.py",
+      "line": 139,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "enhancements.py",
+      "line": 140,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "enhancements.py",
+      "line": 155,
+      "call": "subprocess.run",
+      "close_fds": "True"
+    },
+    {
+      "file": "exact_signal.py",
+      "line": 41,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "exact_signal.py",
+      "line": 44,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "guardian_controller.py",
+      "line": 112,
+      "call": "subprocess.Popen",
+      "close_fds": "True"
+    },
+    {
+      "file": "guardian_controller.py",
+      "line": 189,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "guardian_controller.py",
+      "line": 192,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "guardian_safety.py",
+      "line": 56,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "guardian_safety.py",
+      "line": 74,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "incident_capture.py",
+      "line": 28,
+      "call": "subprocess.run",
+      "close_fds": "True"
+    },
+    {
+      "file": "install.py",
+      "line": 105,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "install.py",
+      "line": 115,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "install.py",
+      "line": 181,
+      "call": "subprocess.run",
+      "close_fds": null
+    },
+    {
+      "file": "install_frontend.py",
+      "line": 40,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "install_frontend.py",
+      "line": 86,
+      "call": "subprocess.run",
+      "close_fds": "True"
+    },
+    {
+      "file": "install_frontend.py",
+      "line": 232,
+      "call": "subprocess.run",
+      "close_fds": "True"
+    },
+    {
+      "file": "install_journal.py",
+      "line": 24,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "install_journal.py",
+      "line": 51,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "install_journal.py",
+      "line": 55,
+      "call": "os.set_inheritable",
+      "close_fds": null
+    },
+    {
+      "file": "install_journal.py",
+      "line": 55,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "legacy_migration.py",
+      "line": 39,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "maintenance_guard.py",
+      "line": 20,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "maintenance_guard.py",
+      "line": 25,
+      "call": "os.set_inheritable",
+      "close_fds": null
+    },
+    {
+      "file": "mariadb_coordination.py",
+      "line": 53,
+      "call": "subprocess.call",
+      "close_fds": "True"
+    },
+    {
+      "file": "mariadb_coordination.py",
+      "line": 27,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "mariadb_coordination.py",
+      "line": 31,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "native_backup_timeout.py",
+      "line": 20,
+      "call": "os.open",
+      "close_fds": null
+    },
+    {
+      "file": "native_backup_timeout.py",
+      "line": 71,
+      "call": "subprocess.Popen",
+      "close_fds": "True"
+    },
+    {
+      "file": "native_backup_timeout.py",
+      "line": 122,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "native_backup_timeout.py",
+      "line": 124,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "native_rollback.py",
+      "line": 44,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "native_rollback.py",
+      "line": 44,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "rollback.py",
+      "line": 14,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "rollback.py",
+      "line": 15,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 46,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 47,
+      "call": "fcntl.flock",
+      "close_fds": null
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 36,
+      "call": "subprocess.Popen",
+      "close_fds": "True"
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 59,
+      "call": "subprocess.run",
+      "close_fds": null
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 61,
+      "call": "subprocess.run",
+      "close_fds": null
+    },
+    {
+      "file": "sqlippool_upgrade.py",
+      "line": 66,
+      "call": "subprocess.run",
+      "close_fds": null
+    }
+  ]
+}
