@@ -1,0 +1,13 @@
+# Autorizacao local para RADIUS preso apos TERM
+
+A candidata 2026.12.20.2 habilita a tentativa controlada somente do FreeRADIUS nas instalacoes e atualizacoes pelo comando habitual. Nao exige flag adicional. A configuracao efetiva recebe automatic_radius_sigkill=true e allow_sigkill_exact_radius=true, mantendo allow_sigkill_exact_mariadb=false e automatic_database_stop=false. O monitor em execucao exige tambem enabled=true e booleanos JSON estritos; strings nao autorizam a acao. A excecao administrativa opcional --radius-term-only desabilita o encerramento forcado, quando explicitamente solicitada. Essa excecao nao e necessaria para atualizar normalmente. Flags conflitantes sao recusadas antes de alteracoes.
+
+O Guardian envia TERM ao processo exato, aguarda 90 segundos e, se ele continuar vivo e a identidade for reconfirmada, reserva e tenta KILL uma unica vez por incidente. A identidade usa PID, instante de inicio e executavel aprovado, com pidfd e marcador duravel antes do sinal. A autorizacao local e relida antes de KILL. A instancia nova so pode iniciar depois da saida do processo antigo e das verificacoes de processo/portas existentes.
+
+O MySQL ativo nao recebe sinais nem e reiniciado por fila. Falhas de identidade, evidencia ou processo que continua vivo apos KILL bloqueiam partida duplicada e geram alerta. Um timeout conhecido de TERM pode retomar automaticamente com a politica habilitada; outras falhas manuais continuam exigindo revisao. Limites de manutencao, cooldown e frequencia de recuperacao continuam em vigor.
+
+Essa politica pode descartar requisicoes RADIUS e accounting em andamento. Nao garante recuperacao de falha no kernel, armazenamento ou hardware. Testes usam processos simulados/backend de laboratorio; nao provocam indisponibilidade em clientes para testar KILL.
+
+Protecao contra repeticao: uma recuperacao motivada por fila precisa ser seguida por quatro amostras consecutivas saudaveis, sem novos erros nem bloqueio SQL, antes de permitir outra recuperacao pela fila. Se a fila persistir apos a tentativa, o Guardian bloqueia a repeticao e alerta para diagnosticar a causa, preservando os servicos. Isso nao bloqueia o inicio de um RADIUS realmente ausente. O cancelamento estrito de ALTER redundante continua sendo tentado antes de decidir a recuperacao.
+
+Antes de TERM e antes do KILL, o backend confirma banco responsivo e ausencia de bloqueio SQL/manutencao. Se a condicao mudar, adia a acao sem consumir a tentativa de sinal. A verificacao automatica continua e pode retomar quando o banco liberar. A partida do RADIUS tambem espera o banco responder. Nenhuma dessas verificacoes autoriza parar ou sinalizar um MySQL ativo.
