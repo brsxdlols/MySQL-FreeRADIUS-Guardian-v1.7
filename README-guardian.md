@@ -7,7 +7,7 @@ O bootstrap baixa um manifesto pequeno do canal escolhido e resolve um instalado
 Canais:
 
 - approved (padrao): somente versao homologada/promovida explicitamente. Atualmente indisponivel; recusa executar em vez de apresentar uma candidata como estavel.
-- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.20.2, com 387 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
+- candidate: uso explicito com --channel candidate. Aponta atualmente para a candidata 2026.12.20.3, com 393 testes e simulacao de laboratorio aprovados. Nao e homologacao geral.
 
 O usuario nao precisa mudar a URL quando o manifesto do canal for promovido. O bootstrap e o manifesto sao controlados pelo repositorio; SHA256 verifica integridade/consistencia do payload e nao substitui a confianca no repositorio.
 
@@ -26,3 +26,5 @@ Retomada com --quiesce-reviewed-legacy: a revalidacao pode pausar temporariament
 FreeRADIUS preso apos TERM: a candidata 2026.12.20.2 habilita a recuperacao controlada no comando habitual, sem flag adicional. Se o processo nao sair apos 90 segundos, permite uma tentativa de SIGKILL exato; MySQL ativo continua sem sinais/parada. A excecao administrativa opcional --radius-term-only desabilita o sinal forcado quando explicitamente solicitada.
 
 Protecao contra repeticao: se a fila persistir apos recuperar o RADIUS, outra recuperacao pela mesma fila fica bloqueada ate quatro amostras saudaveis. Banco sem resposta, bloqueio SQL ou manutencao adiam sinais e partida; a verificacao automatica continua. ALTER redundante revisado e tratado antes de decidir recuperar o RADIUS. Nenhum reinicio de banco ativo e autorizado por essa politica.
+
+Compatibilidade de backup: a linha simples e exata /opt/mk-auth/scripts/backup_telegram.php e preservada ao lado das transferencias USB/FTP/e-mail/Mega/OneDrive. O Guardian nao executa nem altera esse script. Mantem um unico gerador nativo com limite de dez minutos e recusa dois geradores ou comandos misturados.
